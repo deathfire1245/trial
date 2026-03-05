@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conference Speaker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: '#ccff00',
+                        dark: '#000000',
+                        light: '#ffffff',
+                    },
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        display: ['Syncopate', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --neon: #ccff00;
+            --dark: #050505;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: white;
+            overflow-x: hidden;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .lenis.lenis-smooth {
+            scroll-behavior: auto !important;
+        }
+
+        /* Brutalist Typography */
+        .editorial-text {
+            line-height: 0.8;
+            letter-spacing: -0.06em;
+            text-transform: uppercase;
+        }
+
+        .text-outline {
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.4);
+            color: transparent;
+        }
+
+        .neon-glow {
+            text-shadow: 0 0 20px rgba(204, 255, 0, 0.8), 0 0 40px rgba(204, 255, 0, 0.4);
+        }
+
+        .flow-text {
+            color: var(--neon);
+            text-shadow: 0 0 15px rgba(204, 255, 0, 0.5);
+        }
+
+        /* Custom Cursor */
+        .cursor-follower {
+            width: 12px;
+            height: 12px;
+            background: var(--neon);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+        }
+
+        /* UI Elements */
+        .section-padding {
+            padding-top: 12rem;
+            padding-bottom: 12rem;
+        }
+
+        .neon-box {
+            border: 1px solid var(--neon);
+            position: relative;
+        }
+
+        .neon-box::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border: 1px solid var(--neon);
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .event-card {
+            background: #0a0a0a;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .event-card:hover {
+            border-left: 4px solid var(--neon);
+            padding-left: 2rem;
+        }
+
+        .grid-lines {
+            background-size: 40px 40px;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+        }
+
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+
+        .marquee {
+            white-space: nowrap;
+            overflow: hidden;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding: 2rem 0;
+        }
+
+        .marquee-inner {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        ::-webkit-scrollbar {
+            width: 0;
+        }
+    </style>
+  
+  <script type="module" async src="https://static.rocket.new/rocket-web.js?_cfg=https%3A%2F%2Fspeakerspo4092back.builtwithrocket.new&_be=https%3A%2F%2Fappanalytics.rocket.new&_v=0.1.17"></script>
+  <script type="module" defer src="https://static.rocket.new/rocket-shot.js?v=0.0.2"></script>
+  </head>
+<body class="antialiased layered-bg grid-lines">
+    <div class="cursor-follower hidden md:block"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-[100] px-6 md:px-12 py-8 flex justify-between items-center bg-transparent backdrop-blur-md transition-all duration-300">
+        <div class="flex items-center gap-12">
+            <a href="#" class="font-display text-2xl font-bold tracking-tighter">FLOW<span class="text-neon">.</span></a>
+        </div>
+        
+        <div class="flex items-center gap-12">
+            <div class="hidden lg:flex gap-10 text-[10px] font-bold uppercase tracking-[0.3em] text-white/40">
+                <a href="#events" class="hover:text-neon transition-colors">Events</a>
+                <a href="#locations" class="hover:text-neon transition-colors">Locations</a>
+                <a href="#speakers" class="hover:text-neon transition-colors">Speakers</a>
+            </div>
+            <button class="font-display text-[10px] font-bold uppercase tracking-widest border border-neon/50 px-8 py-3 text-neon hover:bg-neon hover:text-dark transition-all">
+                Join Community
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative min-h-screen flex flex-col justify-center px-6 lg:px-12 overflow-hidden">
+        <div class="absolute right-0 top-0 h-full w-1/3 border-l border-white/5 hidden lg:block"></div>
+        
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+            <div class="lg:col-span-8">
+                <div class="mb-12">
+                    <span class="text-neon font-bold tracking-[0.5em] uppercase text-[10px] block mb-8 reveal-hero">Global Creative Network</span>
+                    <h1 class="font-display editorial-text text-[clamp(4rem,12vw,14rem)] font-black">
+                        <span class="block reveal-hero">CREATIVE</span>
+                        <span class="block reveal-hero flow-text neon-glow">FLOW</span>
+                    </h1>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-16 items-start reveal-hero opacity-0 translate-y-10" id="hero-meta">
+                    <p class="max-w-xl text-white/50 text-xl font-medium leading-relaxed">
+                        A unified platform for the world's most innovative minds. Shaping the future of <span class="text-white">design</span>, <span class="text-white">tech</span>, and <span class="text-white">architecture</span> across 24 countries.
+                    </p>
+                    <div class="flex flex-col gap-4">
+                        <button class="btn-neon px-12 py-5 font-display text-[11px] font-bold uppercase tracking-widest">
+                            Get Started — 2026
+                        </button>
+                        <span class="text-[9px] font-bold uppercase tracking-[0.4em] text-white/20">Scroll to explore network</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 hidden lg:flex flex-col justify-center items-end relative">
+                <div class="vertical-text text-[10px] font-bold uppercase tracking-[1em] text-white/10 absolute right-0">
+                    London / Tokyo / Berlin / NYC
+                </div>
+                <div class="aspect-[3/4] w-full max-w-[300px] bg-white/5 relative overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1592758080692-b6a5dbe9c725?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="w-full h-full object-cover grayscale opacity-50 group-hover:opacity-100 group-hover:scale-110 transition-all duration-1000">
+                    <div class="absolute inset-0 border border-neon/20 group-hover:border-neon transition-colors"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Marquee -->
+    <div class="marquee bg-neon text-dark">
+        <div class="marquee-inner font-display text-4xl font-black uppercase tracking-tighter">
+            <span>UNFOLDING CREATIVITY • REDEFINING DESIGN • GLOBAL IMPACT • BEYOND LIMITS • 24 COUNTRIES • 50K+ MEMBERS • </span>
+            <span>UNFOLDING CREATIVITY • REDEFINING DESIGN • GLOBAL IMPACT • BEYOND LIMITS • 24 COUNTRIES • 50K+ MEMBERS • </span>
+        </div>
+    </div>
+
+    <!-- Featured Events Section -->
+    <section id="events" class="section-padding px-6 lg:px-12 bg-[#080808]">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-20 text-center md:text-left">
+                <span class="text-neon font-bold tracking-[0.4em] uppercase text-[10px] block mb-6">Upcoming</span>
+                <h2 class="font-display text-4xl md:text-7xl tracking-tighter leading-none mb-8">FEATURED EVENTS</h2>
+                <div class="w-20 h-1 bg-neon"></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+                <!-- Event 1 -->
+                <div class="event-card group relative p-6 reveal-scroll">
+                    <div class="aspect-[4/5] overflow-hidden mb-8 relative">
+                        <img src="https://images.unsplash.com/photo-1576085898274-069be5a26c58?q=80&w=987&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Berlin Event">
+                        <div class="absolute inset-0 bg-dark/20 group-hover:bg-dark/0 transition-colors duration-500"></div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-white/40">
+                            <span>Berlin, DE</span>
+                            <span class="text-neon">May 2026</span>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold">BERLIN CORE</h3>
+                        <p class="text-white/40 text-sm leading-relaxed">Exploring the intersection of industrial precision and digital design.</p>
+                        <button class="text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 group/btn">
+                            Book Tickets 
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="group-hover/btn:translate-x-1 transition-transform"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Event 2 -->
+                <div class="event-card group relative p-6 reveal-scroll">
+                    <div class="aspect-[4/5] overflow-hidden mb-8 relative">
+                        <img src="https://images.unsplash.com/photo-1600320844678-43cebba1cdfe?q=80&w=987&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="Tokyo Event">
+                        <div class="absolute inset-0 bg-dark/20 group-hover:bg-dark/0 transition-colors duration-500"></div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-white/40">
+                            <span>Tokyo, JP</span>
+                            <span class="text-neon">July 2026</span>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold">TOKYO ARCH</h3>
+                        <p class="text-white/40 text-sm leading-relaxed">Modern architectural perspectives in the heart of metropolitan Japan.</p>
+                        <button class="text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 group/btn">
+                            Book Tickets 
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="group-hover/btn:translate-x-1 transition-transform"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Event 3 -->
+                <div class="event-card group relative p-6 reveal-scroll">
+                    <div class="aspect-[4/5] overflow-hidden mb-8 relative">
+                        <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1200&q=80" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt="NYC Event">
+                        <div class="absolute inset-0 bg-dark/20 group-hover:bg-dark/0 transition-colors duration-500"></div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center text-[10px] font-bold uppercase tracking-widest text-white/40">
+                            <span>New York, US</span>
+                            <span class="text-neon">Sept 2026</span>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold">NYC FLOW</h3>
+                        <p class="text-white/40 text-sm leading-relaxed">The pinnacle of creative technology and immersive digital arts.</p>
+                        <button class="text-[10px] font-bold uppercase tracking-widest flex items-center gap-2 group/btn">
+                            Book Tickets 
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" class="group-hover/btn:translate-x-1 transition-transform"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Global Network Section -->
+    <section id="locations" class="section-padding px-6 lg:px-12 bg-white text-dark overflow-hidden">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            <div class="reveal-scroll">
+                <span class="font-bold tracking-[0.4em] uppercase text-[10px] block mb-8 text-black/40">Global Network</span>
+                <h2 class="font-display text-4xl md:text-7xl tracking-tighter leading-none mb-10">MANY CITIES,<br><span class="italic font-light">ONE VISION.</span></h2>
+                <p class="text-lg leading-relaxed text-black/60 max-w-md mb-12">
+                    Our platform connects 50,000+ members across 24 countries, hosting events that redefine creative boundaries.
+                </p>
+                <div class="grid grid-cols-2 gap-y-6 text-[11px] font-bold uppercase tracking-widest">
+                    <div class="flex items-center gap-4"><div class="w-1.5 h-1.5 bg-neon"></div> London</div>
+                    <div class="flex items-center gap-4"><div class="w-1.5 h-1.5 bg-neon"></div> Berlin</div>
+                    <div class="flex items-center gap-4"><div class="w-1.5 h-1.5 bg-neon"></div> Tokyo</div>
+                    <div class="flex items-center gap-4"><div class="w-1.5 h-1.5 bg-neon"></div> New York</div>
+                    <div class="flex items-center gap-4"><div class="w-1.5 h-1.5 bg-neon"></div> Paris</div>
+                    <div class="flex items-center gap-4"><div class="w-1.5 h-1.5 bg-neon"></div> Singapore</div>
+                </div>
+            </div>
+            
+            <div class="relative reveal-scroll">
+                <div class="aspect-square bg-dark/5 p-4 relative">
+                    <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80" class="w-full h-full object-cover" alt="Community">
+                    <div class="absolute -bottom-8 -right-8 bg-dark text-white p-10 hidden xl:block">
+                        <span class="font-display text-4xl font-bold block mb-2">50K+</span>
+                        <p class="text-[9px] font-bold uppercase tracking-widest text-white/40">Active global members</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Speakers Section -->
+    <section id="speakers" class="section-padding px-6 lg:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-24 gap-12">
+                <div class="space-y-6">
+                    <span class="text-neon font-bold tracking-[0.4em] uppercase text-[10px] block">Speakers</span>
+                    <h2 class="font-display text-4xl md:text-7xl tracking-tighter leading-none">THOUGHT LEADERS</h2>
+                </div>
+                <!-- Filter -->
+                <div class="flex flex-wrap gap-3 text-[9px] font-bold uppercase tracking-widest">
+                    <button class="px-6 py-2 bg-neon text-dark">All</button>
+                    <button class="px-6 py-2 border border-white/10 hover:border-white/40 transition-colors">Design</button>
+                    <button class="px-6 py-2 border border-white/10 hover:border-white/40 transition-colors">Tech</button>
+                    <button class="px-6 py-2 border border-white/10 hover:border-white/40 transition-colors">Architecture</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+                <!-- Speaker 1 -->
+                <div class="speaker-card reveal-scroll">
+                    <div class="aspect-[4/5] bg-white/5 mb-8 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" alt="Speaker">
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="font-display text-xl font-bold">DR. LIAM VOSS</h3>
+                        <p class="text-[9px] font-bold uppercase tracking-widest text-white/40">AI Integration Specialist</p>
+                    </div>
+                </div>
+
+                <!-- Speaker 2 -->
+                <div class="speaker-card reveal-scroll">
+                    <div class="aspect-[4/5] bg-white/5 mb-8 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" alt="Speaker">
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="font-display text-xl font-bold">SOPHIA CHEN</h3>
+                        <p class="text-[9px] font-bold uppercase tracking-widest text-white/40">Director of Experience</p>
+                    </div>
+                </div>
+
+                <!-- Speaker 3 -->
+                <div class="speaker-card reveal-scroll">
+                    <div class="aspect-[4/5] bg-white/5 mb-8 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" alt="Speaker">
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="font-display text-xl font-bold">MARCUS RIVAS</h3>
+                        <p class="text-[9px] font-bold uppercase tracking-widest text-white/40">Founder, Studio Void</p>
+                    </div>
+                </div>
+
+                <!-- Speaker 4 -->
+                <div class="speaker-card reveal-scroll">
+                    <div class="aspect-[4/5] bg-white/5 mb-8 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700" alt="Speaker">
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="font-display text-xl font-bold">ELENA KOVAK</h3>
+                        <p class="text-[9px] font-bold uppercase tracking-widest text-white/40">Digital Architect</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Past Events Showcase -->
+    <section class="section-padding bg-[#050505]">
+        <div class="px-6 lg:px-12 mb-20 text-center">
+            <span class="text-neon font-bold tracking-[0.4em] uppercase text-[10px] block mb-6">Past Moments</span>
+            <h2 class="font-display text-4xl md:text-7xl tracking-tighter leading-none">THE SHOWCASE</h2>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 px-4 max-w-7xl mx-auto">
+            <div class="aspect-square reveal-scroll overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+            </div>
+            <div class="aspect-[2.5/5] md:row-span-2 reveal-scroll overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1760454477189-9af9947786ff?q=80&w=1035&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+            </div>
+            <div class="aspect-square reveal-scroll overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1515168833906-d2a3b82b302a?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+            </div>
+            <div class="aspect-square reveal-scroll overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+            </div>
+            <div class="aspect-square reveal-scroll overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1760454477189-9af9947786ff?q=80&w=1035&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+            </div>
+            <div class="aspect-square reveal-scroll overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=800&q=80" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+            </div>
+            <div class="aspect-square reveal-scroll overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1527529482837-4698179dc6ce?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-32 px-6 lg:px-12 border-t border-white/10 bg-dark">
+        <div class="max-w-[1400px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-20">
+            <div>
+                <h2 class="font-display text-6xl md:text-[8rem] font-black tracking-tighter leading-[0.85] mb-12">UNITE<br>THE FLOW<span class="text-neon">.</span></h2>
+                <div class="flex flex-col sm:flex-row gap-6">
+                    <button class="btn-neon px-12 py-6 font-display text-xs font-bold uppercase tracking-widest">Register Now</button>
+                    <button class="px-12 py-6 border border-white/20 font-display text-xs font-bold uppercase tracking-widest hover:border-neon hover:text-neon transition-all">Become a Partner</button>
+                </div>
+            </div>
+            
+            <div class="flex flex-col justify-between">
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-12">
+                    <div class="space-y-8">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-white/40">Explore</span>
+                        <ul class="space-y-4 text-xs font-bold uppercase tracking-widest">
+                            <li><a href="#" class="hover:text-neon transition-colors">Upcoming Events</a></li>
+                            <li><a href="#" class="hover:text-neon transition-colors">Global Network</a></li>
+                            <li><a href="#" class="hover:text-neon transition-colors">Past Moments</a></li>
+                        </ul>
+                    </div>
+                    <div class="space-y-8">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-white/40">Connect</span>
+                        <ul class="space-y-4 text-xs font-bold uppercase tracking-widest">
+                            <li><a href="#" class="hover:text-neon transition-colors">Instagram</a></li>
+                            <li><a href="#" class="hover:text-neon transition-colors">Twitter (X)</a></li>
+                            <li><a href="#" class="hover:text-neon transition-colors">LinkedIn</a></li>
+                        </ul>
+                    </div>
+                    <div class="space-y-8">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-white/40">Headquarters</span>
+                        <p class="text-[10px] font-bold uppercase tracking-widest text-white/60 leading-relaxed">
+                            Creative Flow Studio<br>
+                            Hackney, London E8<br>
+                            United Kingdom
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="pt-24 flex flex-col md:flex-row justify-between items-center gap-8 opacity-40 text-[9px] font-bold uppercase tracking-[0.4em]">
+                    <p>© 2026 CREATIVE FLOW GLOBAL. ALL RIGHTS RESERVED.</p>
+                    <div class="flex gap-8">
+                        <a href="#" class="hover:text-neon transition-colors">Privacy</a>
+                        <a href="#" class="hover:text-neon transition-colors">Terms</a>
+                        <a href="#" class="hover:text-neon transition-colors">Cookies</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lenis Smooth Scroll
+        const lenis = new Lenis({
+            duration: 1.5,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smoothHover: true,
+            smoothWheel: true,
+            wheelMultiplier: 1.1,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // GSAP Plugins
+        gsap.registerPlugin(ScrollTrigger);
+        lenis.on('scroll', ScrollTrigger.update);
+
+        // Initial Animations
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+
+            tl.from(".reveal-hero", {
+                y: 100,
+                opacity: 0,
+                duration: 1.5,
+                stagger: 0.15,
+                delay: 0.2
+            })
+            .to("#hero-meta", {
+                y: 0,
+                opacity: 1,
+                duration: 1.5
+            }, "-=1");
+
+            // Scroll Reveal Animations
+            gsap.utils.toArray('.reveal-scroll').forEach(item => {
+                gsap.from(item, {
+                    scrollTrigger: {
+                        trigger: item,
+                        start: "top 85%",
+                        toggleActions: "play none none reverse"
+                    },
+                    y: 60,
+                    opacity: 0,
+                    duration: 1.2,
+                    ease: "power3.out"
+                });
+            });
+
+            ScrollTrigger.refresh();
+        });
+
+        // Dynamic Nav
+        const nav = document.querySelector('nav');
+        ScrollTrigger.create({
+            start: "top -100",
+            onUpdate: (self) => {
+                if (self.direction === 1) {
+                    gsap.to(nav, { yPercent: -100, duration: 0.3 });
+                } else {
+                    gsap.to(nav, { yPercent: 0, duration: 0.3, background: 'rgba(0,0,0,0.8)' });
+                }
+                
+                if (self.scroll() < 100) {
+                    gsap.to(nav, { background: 'transparent' });
+                }
+            }
+        });
+
+        // Parallax Effect for Event Cards
+        gsap.utils.toArray('.event-card img').forEach(img => {
+            gsap.to(img, {
+                scrollTrigger: {
+                    trigger: img.parentElement,
+                    start: "top bottom",
+                    end: "bottom top",
+                    scrub: true
+                },
+                y: "15%",
+                ease: "none"
+            });
+        });
+
+        // Cursor Follower & Flow Text Parallax
+        const cursor = document.querySelector('.cursor-follower');
+        const flowText = document.querySelector('.flow-text');
+        
+        let mouseX = 0;
+        let mouseY = 0;
+        let cursorX = 0;
+        let cursorY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+
+            if (flowText) {
+                const xPos = (e.clientX - window.innerWidth / 2) / 60;
+                const yPos = (e.clientY - window.innerHeight / 2) / 60;
+                gsap.to(flowText, {
+                    x: xPos + "px",
+                    y: yPos + "px",
+                    duration: 1.2,
+                    ease: "power2.out"
+                });
+            }
+        });
+
+        // Smooth cursor follow
+        function animateCursor() {
+            let dx = mouseX - cursorX;
+            let dy = mouseY - cursorY;
+            
+            cursorX += dx * 0.15;
+            cursorY += dy * 0.15;
+            
+            if (cursor) {
+                cursor.style.left = cursorX + 'px';
+                cursor.style.top = cursorY + 'px';
+                cursor.style.transform = `translate(-50%, -50%)`;
+            }
+            
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                gsap.to(cursor, { 
+                    scale: 4, 
+                    background: '#ccff00', 
+                    mixBlendMode: 'normal',
+                    duration: 0.3
+                });
+                gsap.to(el, {
+                    x: 5,
+                    y: -2,
+                    duration: 0.3
+                });
+            });
+            el.addEventListener('mouseleave', () => {
+                gsap.to(cursor, { 
+                    scale: 1, 
+                    background: 'var(--neon)', 
+                    mixBlendMode: 'difference',
+                    duration: 0.3
+                });
+                gsap.to(el, {
+                    x: 0,
+                    y: 0,
+                    duration: 0.3
+                });
+            });
+        });
+
+        // Click ripple effect for cursor
+        window.addEventListener('mousedown', () => {
+            gsap.to(cursor, { scale: 0.8, duration: 0.1 });
+        });
+        window.addEventListener('mouseup', () => {
+            gsap.to(cursor, { scale: 1, duration: 0.1 });
+        });
+    </script>
+<script id="dhws-dataInjector" src="/public/dhws-data-injector.js"></script>
+</body>
+</html>
